@@ -27,7 +27,7 @@ export default function InventoryModal({ items }) {
           <div className="modal-body">
             <div className="text-center mb-4">
               <img
-                src="Assets/itemFishing.png"
+                src="/assets/itemFish.png"
                 alt="Fishing Rod"
                 style={{ height: "100px" }}
               />

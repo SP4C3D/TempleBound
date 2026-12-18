@@ -1,6 +1,6 @@
 import React from "react";
 
-export default function GameOverScreen({ onRetry, money, stats, playTime }) {
+export default function GameOverScreen({ onRetry, money, playTime }) {
   // Calculate score based only on money and time
   const calculateScore = () => {
     // 1. Money component (1 point per 10 money)
@@ -25,30 +25,30 @@ export default function GameOverScreen({ onRetry, money, stats, playTime }) {
   const finalScore = calculateScore();
 
   return (
-    <div id="gameover" className="position-absolute top-0 end-0 bottom-0 start-0 bg-dark bg-opacity-75 d-flex flex-column justify-content-center align-items-center p-4 text-white">
+    <div id="gameover" className="position-fixed top-0 end-0 bottom-0 start-0 bg-dark bg-opacity-75 d-flex flex-column justify-content-center align-items-center p-3 p-md-4 text-white overflow-auto" style={{ zIndex: 1050 }}>
       {/* Game Over Title Image */}
       <img 
-        src="assets/gameover.png" 
+        src="/assets/gameover.png" 
         alt="Game Over" 
-        className="mb-4" 
-        style={{ width: "60%", maxWidth: "400px" }} 
+        className="mb-3 mb-md-4" 
+        style={{ width: "55%", maxWidth: "360px", maxHeight: "24vh", objectFit: "contain" }} 
       />
       
       {/* Stats Container */}
-      <div className="stats-container bg-dark bg-opacity-90 p-4 rounded mb-4" style={{ width: "90%", maxWidth: "500px" }}>
-        <h3 className="text-center mb-3">Game Statistics</h3>
+      <div className="stats-container bg-dark bg-opacity-90 p-3 p-md-4 rounded mb-3 mb-md-4" style={{ width: "90%", maxWidth: "480px" }}>
+        <h3 className="text-center mb-2 mb-md-3 fs-5 fs-md-3">Game Statistics</h3>
         
-        <div className="stat-row mb-2">
+        <div className="stat-row mb-1 mb-md-2">
           <span className="stat-label">Money Collected:</span>
           <span className="stat-value">${money.toLocaleString()}</span>
         </div>
         
-        <div className="stat-row mb-2">
+        <div className="stat-row mb-1 mb-md-2">
           <span className="stat-label">Time Survived:</span>
           <span className="stat-value">{formatTime(playTime)}</span>
         </div>
         
-        <div className="stat-row mb-2">
+        <div className="stat-row mb-1 mb-md-2">
           <span className="stat-label">Final Score:</span>
           <span className="stat-value fw-bold">{finalScore.toLocaleString()}</span>
         </div>
@@ -56,20 +56,20 @@ export default function GameOverScreen({ onRetry, money, stats, playTime }) {
       
       {/* Retry Button */}
       <button 
-        className="btn btn-danger btn-lg mt-3 px-5 py-3 fw-bold"
+        className="btn btn-danger btn-lg mt-2 px-4 py-2 px-md-5 py-md-3 fw-bold"
         onClick={onRetry}
         style={{
           borderRadius: "10px",
           boxShadow: "0 4px 8px rgba(0,0,0,0.3)",
-          fontSize: "1.2rem",
-          minWidth: "200px"
+          fontSize: "1.1rem",
+          minWidth: "180px"
         }}
       >
         RETRY
       </button>
 
       {/* Optional CSS in JS */}
-      <style jsx>{`
+      <style>{`
         .stat-row {
           display: flex;
           justify-content: space-between;

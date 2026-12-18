@@ -1,9 +1,7 @@
-// Combined GameArena Component with Game Over Support, Location Detection, and Random Crate Drops
-
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import GameOverScreen from "./GameOverScreen";
 
-export default function GameArena({ character, keys, setKeys, gameOver, onLocationChange, entryLocation, setInventory, money, stats, playTime, onRetry }) {
+export default function GameArena({ character, keys, setKeys, gameOver, isTransitioning, onLocationChange, entryLocation, setInventory, money, stats, playTime, onRetry }) {
   const [charPosition, setCharPosition] = useState({
     px: { x: 0, y: 0 },
     percent: { x: 0, y: 0 },
@@ -15,6 +13,12 @@ export default function GameArena({ character, keys, setKeys, gameOver, onLocati
 
   const gameBoxRef = useRef(null);
   const locationElementRefs = useRef({});
+  const charPositionRef = useRef({
+    px: { x: 0, y: 0 },
+    percent: { x: 0, y: 0 },
+  });
+  const collectedCrateIdsRef = useRef(new Set());
+  const lastSizeRef = useRef({ width: 0, height: 0 });
   const crateItems = ["apple", "music", "drink"];
 
   const setLocationRef = useCallback((node, name) => {
@@ -38,23 +42,17 @@ export default function GameArena({ character, keys, setKeys, gameOver, onLocati
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (gameOver) return;
-      const key = e.key;
-      if (keys.hasOwnProperty(key)) {
+      if (gameOver || isTransitioning) return;
+      const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (Object.prototype.hasOwnProperty.call(keys, key)) {
         setKeys(prev => ({ ...prev, [key]: true }));
-        setIsMoving(true);
       }
     };
 
     const handleKeyUp = (e) => {
-      const key = e.key;
-      if (keys.hasOwnProperty(key)) {
-        setKeys(prev => {
-          const updated = { ...prev, [key]: false };
-          const stillMoving = Object.values(updated).some(v => v);
-          setIsMoving(stillMoving);
-          return updated;
-        });
+      const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (Object.prototype.hasOwnProperty.call(keys, key)) {
+        setKeys(prev => ({ ...prev, [key]: false }));
       }
     };
 
@@ -64,153 +62,180 @@ export default function GameArena({ character, keys, setKeys, gameOver, onLocati
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keyup", handleKeyUp);
     };
-  }, [gameOver]);
-
-  const speed = 1 * (window.innerWidth < 768 ? 0.5 : 1);
+  }, [gameOver, isTransitioning]);
 
   // Random Crate Dropper
   useEffect(() => {
     const interval = setInterval(() => {
-      if (!gameBoxRef.current) return;
+      if (gameOver || !gameBoxRef.current) return;
       const item = crateItems[Math.floor(Math.random() * crateItems.length)];
       const left = Math.random() * 90 + 5;
       const top = Math.random() * 80 + 5;
       setCrates(prev => [...prev, { id: Date.now(), item, left, top }]);
     }, 10000);
     return () => clearInterval(interval);
-  }, []);
+  }, [gameOver]);
 
   useEffect(() => {
     let animationFrameId;
 
     const gameLoop = () => {
       if (gameOver) return;
-      setCharPosition(prev => {
-        const gameContainer = gameBoxRef.current;
-        const allRefsSet = locationNames.current.every(name => locationElementRefs.current[name]);
-        if (!gameContainer || !allRefsSet) return prev;
+
+      const prev = charPositionRef.current;
+      const gameContainer = gameBoxRef.current;
+      const allRefsSet = locationNames.current.every(name => locationElementRefs.current[name]);
+
+      if (gameContainer && allRefsSet) {
+        const containerWidth = gameContainer.clientWidth;
+        const containerHeight = gameContainer.clientHeight;
 
         if (!hasInitialized.current && entryLocation && locationElementRefs.current[entryLocation]) {
-          const gameBoxRect = gameBoxRef.current.getBoundingClientRect();
-          const boxWidth = gameBoxRef.current.clientWidth;
-          const boxHeight = gameBoxRef.current.clientHeight;
+          const gameBoxRect = gameContainer.getBoundingClientRect();
           const target = locationElementRefs.current[entryLocation].getBoundingClientRect();
           const centerX = (target.left + target.right) / 2 - gameBoxRect.left;
           const centerY = (target.top + target.bottom) / 2 - gameBoxRect.top;
           const locationOffsets = {
-            Temple: { x: -3, y: -5 }, 
+            Temple: { x: -3, y: -5 },
             Home: { x: -2, y: -7 },
             "River Post": { x: -5, y: -4 },
-            Gate: { x: -2, y: -6},
-            Hall: { x: -4, y: -6},
+            Gate: { x: -2, y: -6 },
+            Hall: { x: -4, y: -6 },
           };
           const offset = locationOffsets[entryLocation] || { x: 0, y: 0 };
-          const rawXPercent = (centerX / boxWidth) * 100;
-          const rawYPercent = (centerY / boxHeight) * 100;
+          const rawXPercent = (centerX / containerWidth) * 100;
+          const rawYPercent = (centerY / containerHeight) * 100;
           const finalXPercent = Math.min(100, Math.max(0, rawXPercent + offset.x));
           const finalYPercent = Math.min(100, Math.max(0, rawYPercent + offset.y));
           hasInitialized.current = true;
-          return {
+          lastSizeRef.current = { width: containerWidth, height: containerHeight };
+          const nextPos = {
             px: {
-              x: (finalXPercent / 100) * boxWidth,
-              y: (finalYPercent / 100) * boxHeight,
+              x: (finalXPercent / 100) * containerWidth,
+              y: (finalYPercent / 100) * containerHeight,
             },
             percent: { x: finalXPercent, y: finalYPercent }
           };
-        }
+          charPositionRef.current = nextPos;
+          setCharPosition(nextPos);
+        } else {
+          const gameBoxRect = gameContainer.getBoundingClientRect();
+          const moveSpeed = Math.max(0.5, containerWidth * 0.0015);
 
-        const containerWidth = gameContainer.clientWidth;
-        const containerHeight = gameContainer.clientHeight;
-        const gameBoxRect = gameContainer.getBoundingClientRect();
+          let newPxX = prev.px.x;
+          let newPxY = prev.px.y;
 
-        let newPxX = prev.px.x;
-        let newPxY = prev.px.y;
-
-        if (keys.w || keys.ArrowUp) newPxY -= speed, setDirection("Up");
-        else if (keys.s || keys.ArrowDown) newPxY += speed, setDirection("Down");
-        if (keys.a || keys.ArrowLeft) newPxX -= speed, setDirection("Left");
-        else if (keys.d || keys.ArrowRight) newPxX += speed, setDirection("Right");
-
-        const charWidth = containerWidth * 0.05;
-        const charHeight = containerHeight * 0.12;
-        newPxX = Math.max(0, Math.min(newPxX, containerWidth - charWidth));
-        newPxY = Math.max(0, Math.min(newPxY, containerHeight - charHeight));
-        const newPercentX = (newPxX / containerWidth) * 100;
-        const newPercentY = (newPxY / containerHeight) * 100;
-
-        const charRect = {
-          left: newPxX,
-          top: newPxY,
-          right: newPxX + charWidth,
-          bottom: newPxY + charHeight
-        };
-
-        // Crate Collision Check
-        crates.forEach(crate => {
-          const crateLeft = (crate.left / 100) * containerWidth;
-          const crateTop = (crate.top / 100) * containerHeight;
-          const crateRect = {
-            left: crateLeft,
-            top: crateTop,
-            right: crateLeft + containerWidth * 0.05,
-            bottom: crateTop + containerHeight * 0.05
-          };
           if (
-            charRect.left < crateRect.right &&
-            charRect.right > crateRect.left &&
-            charRect.top < crateRect.bottom &&
-            charRect.bottom > crateRect.top
+            lastSizeRef.current.width !== containerWidth ||
+            lastSizeRef.current.height !== containerHeight
           ) {
-            setCrates(prev => prev.filter(c => c.id !== crate.id));
-            if (typeof setInventory === "function") {
-              setInventory(prev => ({
-                ...prev,
-                [crate.item]: (prev[crate.item] || 0) + 1
-              }));
+            newPxX = (prev.percent.x / 100) * containerWidth;
+            newPxY = (prev.percent.y / 100) * containerHeight;
+            lastSizeRef.current = { width: containerWidth, height: containerHeight };
+          }
+
+          if (!isTransitioning) {
+            if (keys.w || keys.ArrowUp) {
+              newPxY -= moveSpeed;
+              setDirection("Up");
+            } else if (keys.s || keys.ArrowDown) {
+              newPxY += moveSpeed;
+              setDirection("Down");
+            }
+            if (keys.a || keys.ArrowLeft) {
+              newPxX -= moveSpeed;
+              setDirection("Left");
+            } else if (keys.d || keys.ArrowRight) {
+              newPxX += moveSpeed;
+              setDirection("Right");
             }
           }
-        });
 
-        // Location detection
-        let detectedLocation = null;
-        locationNames.current.forEach(locName => {
-          const locElement = locationElementRefs.current[locName];
-          if (locElement) {
-            const locRect = locElement.getBoundingClientRect();
-            const relativeLocRect = {
-              left: locRect.left - gameBoxRect.left,
-              top: locRect.top - gameBoxRect.top,
-              right: locRect.right - gameBoxRect.left,
-              bottom: locRect.bottom - gameBoxRect.top
+          const charWidth = containerWidth * 0.05;
+          const charHeight = containerHeight * 0.12;
+          newPxX = Math.max(0, Math.min(newPxX, containerWidth - charWidth));
+          newPxY = Math.max(0, Math.min(newPxY, containerHeight - charHeight));
+          const newPercentX = (newPxX / containerWidth) * 100;
+          const newPercentY = (newPxY / containerHeight) * 100;
+
+          const charRect = {
+            left: newPxX,
+            top: newPxY,
+            right: newPxX + charWidth,
+            bottom: newPxY + charHeight
+          };
+
+          // Crate Collision Check
+          crates.forEach(crate => {
+            if (collectedCrateIdsRef.current.has(crate.id)) return;
+            const crateLeft = (crate.left / 100) * containerWidth;
+            const crateTop = (crate.top / 100) * containerHeight;
+            const crateRect = {
+              left: crateLeft,
+              top: crateTop,
+              right: crateLeft + containerWidth * 0.05,
+              bottom: crateTop + containerHeight * 0.05
             };
             if (
-              charRect.left < relativeLocRect.right &&
-              charRect.right > relativeLocRect.left &&
-              charRect.top < relativeLocRect.bottom &&
-              charRect.bottom > relativeLocRect.top
+              charRect.left < crateRect.right &&
+              charRect.right > crateRect.left &&
+              charRect.top < crateRect.bottom &&
+              charRect.bottom > crateRect.top
             ) {
-              detectedLocation = locName;
+              collectedCrateIdsRef.current.add(crate.id);
+              setCrates(prevCrates => prevCrates.filter(c => c.id !== crate.id));
+              if (typeof setInventory === "function") {
+                setInventory(prevInv => ({
+                  ...prevInv,
+                  [crate.item]: (prevInv[crate.item] || 0) + 1
+                }));
+              }
             }
+          });
+
+          // Location detection
+          let detectedLocation = null;
+          locationNames.current.forEach(locName => {
+            const locElement = locationElementRefs.current[locName];
+            if (locElement) {
+              const locRect = locElement.getBoundingClientRect();
+              const relativeLocRect = {
+                left: locRect.left - gameBoxRect.left,
+                top: locRect.top - gameBoxRect.top,
+                right: locRect.right - gameBoxRect.left,
+                bottom: locRect.bottom - gameBoxRect.top
+              };
+              if (
+                charRect.left < relativeLocRect.right &&
+                charRect.right > relativeLocRect.left &&
+                charRect.top < relativeLocRect.bottom &&
+                charRect.bottom > relativeLocRect.top
+              ) {
+                detectedLocation = locName;
+              }
+            }
+          });
+
+          if (detectedLocation !== currentLocationName) {
+            setCurrentLocationName(detectedLocation);
+            if (onLocationChange) onLocationChange(detectedLocation);
           }
-        });
 
-        if (detectedLocation !== currentLocationName) {
-          setCurrentLocationName(detectedLocation);
-          if (onLocationChange) onLocationChange(detectedLocation);
+          const nextPos = {
+            px: { x: newPxX, y: newPxY },
+            percent: { x: newPercentX, y: newPercentY }
+          };
+          charPositionRef.current = nextPos;
+          setCharPosition(nextPos);
         }
-
-        return {
-          px: { x: newPxX, y: newPxY },
-          percent: { x: newPercentX, y: newPercentY }
-        };
-      });
+      }
 
       animationFrameId = requestAnimationFrame(gameLoop);
     };
 
     gameLoop();
     return () => cancelAnimationFrame(animationFrameId);
-  }, [keys, gameOver, currentLocationName, onLocationChange, crates]);
+  }, [keys, gameOver, isTransitioning, currentLocationName, onLocationChange, crates]);
 
   const animationSuffix = isMoving ? "" : "Stand";
   const characterImageSrc = `/assets/${character}/${animationSuffix}${direction}.gif`;

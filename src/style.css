@@ -1,16 +1,26 @@
 @import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap');
 
+html,
+body,
+#root {
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
 body {
-    background-image: url('assets/Background2.gif');
-    background-size: cover;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-    background-position: center center;
+  background-image: url('/assets/Background2.gif');
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-position: center center;
 }
 
 #yourName {
-    max-width: 300px;
-    margin: 0 auto;
+  max-width: 300px;
+  margin: 0 auto;
 }
 
 .pixelify {
@@ -21,55 +31,382 @@ body {
 }
 
 #carouselCharacter {
-    display: flex;
-    justify-content: center;
+  display: flex;
+  justify-content: center;
 }
 
 .carousel-inner img {
-    max-width: 200px; 
-    max-height: 300px;
-    height: auto;
-    margin: auto; 
+  max-width: 200px;
+  max-height: 300px;
+  height: auto;
+  margin: auto;
+}
+
+/* Game Wrapper & Arena Aspect-Ratio Containment */
+.game-wrapper {
+  width: 100%;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+  container-type: size;
 }
 
 #game-box {
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    position: relative;
-    overflow: hidden;
-    aspect-ratio: 1280 / 853;
-    width: 100%
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1280 / 853;
+  width: min(100cqw, calc(100cqh * 1280 / 853));
+  height: min(100cqh, calc(100cqw * 853 / 1280));
 }
 
 .world {
-    background-image: url('assets/bgGame.jpg');
+  background-image: url('/assets/bgGame.jpg');
 }
 
 .home {
-    background-image : url('/public/assets/MapAssets/HomePD.jpg');
+  background-image: url('/assets/MapAssets/HomePD.jpg');
 }
 
-.temple{
-    background-image: url('/public/assets/MapAssets/Temple.jpg');
+.temple {
+  background-image: url('/assets/MapAssets/Temple.jpg');
 }
 
-.RiverPost{
-    background-image: url('/public/assets/MapAssets/RiverPost.jpg');
+.RiverPost {
+  background-image: url('/assets/MapAssets/RiverPost.jpg');
 }
 
-.Gate{
-    background-image: url('/public/assets/MapAssets/Gate.jpg');
+.Gate {
+  background-image: url('/assets/MapAssets/Gate.jpg');
 }
 
-.Hall{
-    background-image: url('/public/assets/MapAssets/Hall.jpg');
+.Hall {
+  background-image: url('/assets/MapAssets/Hall.jpg');
 }
 
-/* Game Wrapper */
-.game-wrapper {
-  width: 100%;
-  max-width: 100%;
+/* Zero-Scroll Responsive Game Layout */
+.game-layout-container {
+  height: 100dvh;
+  max-height: 100dvh;
+  display: flex;
+  align-items: stretch;
   overflow: hidden;
+}
+
+.game-main-row {
+  width: 100%;
+  height: 100%;
+  margin: 0 !important;
+  align-items: stretch;
+  --bs-gutter-y: 0;
+}
+
+.game-left-col {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.game-right-col {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.statusbar-card {
+  flex-shrink: 0;
+}
+
+.control-panel-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.control-activities-section {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.activity-buttons-box {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.control-dpad-section {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Fluid Container-Query D-Pad */
+.dpad-wrapper {
   position: relative;
+  width: clamp(135px, min(20vw, 28dvh), 210px);
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  flex-shrink: 0;
+  container-type: inline-size;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dpad-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  display: block;
+}
+
+.dpad-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  place-items: center;
+}
+
+.dpad-btn {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: #212529;
+  font-size: 28cqi;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.08s ease, opacity 0.08s ease;
+}
+
+.dpad-btn:active {
+  transform: scale(0.88);
+  opacity: 0.75;
+}
+
+.dpad-up {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.dpad-left {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.dpad-right {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.dpad-down {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+/* Compact Desktop / Short Viewport */
+@media (min-width: 992px) and (max-height: 760px) {
+  .statusbar-card {
+    padding: 0.6rem 0.85rem !important;
+    margin-bottom: 0.5rem !important;
+  }
+
+  .statusbar-card .timer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .statusbar-card .timer p {
+    margin-bottom: 0;
+  }
+
+  .dpad-wrapper {
+    width: clamp(120px, 24dvh, 180px);
+  }
+}
+
+/* Mobile & Tablet Portrait (< 992px, portrait) */
+@media (max-width: 991.98px) and (orientation: portrait) {
+  .game-layout-container {
+    padding: 0.45rem !important;
+  }
+
+  .game-main-row {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap !important;
+    gap: 0.45rem;
+    --bs-gutter-x: 0;
+    --bs-gutter-y: 0;
+  }
+
+  .game-left-col {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+  }
+
+  .game-right-col {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 0;
+  }
+
+  .statusbar-card {
+    padding: 0.45rem 0.65rem !important;
+    margin-bottom: 0.45rem !important;
+  }
+
+  .statusbar-card .timer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+  }
+
+  .statusbar-card .timer p {
+    margin-bottom: 0;
+  }
+
+  .statusbar-card .status-bars-row {
+    margin-top: 0.35rem !important;
+  }
+
+  .control-panel-card {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.65rem !important;
+    gap: 0.65rem;
+    height: auto;
+  }
+
+  .control-activities-section {
+    flex: 1 1 auto;
+    min-width: 0;
+    align-self: stretch;
+  }
+
+  .control-panel-card h6 {
+    font-size: 0.85rem;
+  }
+
+  .activity-buttons-box {
+    max-height: 112px;
+  }
+
+  .activity-buttons-box .btn {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8rem;
+    margin-bottom: 0.25rem !important;
+  }
+
+  .dpad-wrapper {
+    width: clamp(96px, min(28vw, 19dvh), 148px);
+  }
+}
+
+/* Mobile & Tablet Landscape (any landscape up to 620px height or <= 991.98px) */
+@media (orientation: landscape) and (max-height: 620px),
+       (orientation: landscape) and (max-width: 991.98px) {
+  .game-layout-container {
+    max-width: 100% !important;
+    padding: 0.4rem 0.65rem !important;
+  }
+
+  .game-main-row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap !important;
+    align-items: stretch;
+    gap: 0.6rem;
+    --bs-gutter-x: 0;
+    --bs-gutter-y: 0;
+  }
+
+  .game-left-col {
+    flex: 1 1 65% !important;
+    max-width: 65% !important;
+    min-width: 0;
+    height: 100%;
+  }
+
+  .game-right-col {
+    flex: 0 0 calc(35% - 0.6rem) !important;
+    max-width: calc(35% - 0.6rem) !important;
+    min-width: 0;
+    height: 100%;
+  }
+
+  .statusbar-card {
+    padding: 0.35rem 0.6rem !important;
+    margin-bottom: 0.35rem !important;
+  }
+
+  .statusbar-card .timer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+  }
+
+  .statusbar-card .timer p {
+    margin-bottom: 0;
+  }
+
+  .statusbar-card .status-bars-row {
+    margin-top: 0.25rem !important;
+    --bs-gutter-y: 0.2rem;
+  }
+
+  .control-panel-card {
+    padding: 0.45rem 0.6rem !important;
+    gap: 0.35rem;
+    height: 100%;
+  }
+
+  .control-panel-card h6 {
+    font-size: 0.8rem;
+  }
+
+  #location-wrapper {
+    font-size: 0.75rem;
+  }
+
+  .activity-buttons-box .btn {
+    padding: 0.2rem 0.45rem;
+    font-size: 0.76rem;
+    margin-bottom: 0.2rem !important;
+  }
+
+  .dpad-wrapper {
+    width: clamp(86px, min(26vw, 31dvh), 152px);
+  }
 }

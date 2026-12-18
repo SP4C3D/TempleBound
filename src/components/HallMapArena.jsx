@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import GameOverScreen from "./GameOverScreen";
 
-export default function HallMapArena({ character, keys, setKeys, gameOver, onLocationChange, money, stats, playTime, onRetry }) {
+export default function HallMapArena({ character, keys, setKeys, gameOver, isTransitioning, onLocationChange, money, stats, playTime, onRetry }) {
   const [charPosition, setCharPosition] = useState({
     px: { x: 0, y: 0 },
-    percent: { x: 0, y:0 },
+    percent: { x: 47, y: 12 },
   });
 
   const [direction, setDirection] = useState("Down");
@@ -13,6 +13,11 @@ export default function HallMapArena({ character, keys, setKeys, gameOver, onLoc
 
   const gameBoxRef = useRef(null);
   const locationElementRefs = useRef({});
+  const charPositionRef = useRef({
+    px: { x: 0, y: 0 },
+    percent: { x: 47, y: 12 },
+  });
+  const lastSizeRef = useRef({ width: 0, height: 0 });
 
   const setLocationRef = useCallback((node, name) => {
     if (node) {
@@ -33,24 +38,18 @@ export default function HallMapArena({ character, keys, setKeys, gameOver, onLoc
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (gameOver) return;
+      if (gameOver || isTransitioning) return;
 
-      const key = e.key;
-      if (keys.hasOwnProperty(key)) {
+      const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (Object.prototype.hasOwnProperty.call(keys, key)) {
         setKeys(prev => ({ ...prev, [key]: true }));
-        setIsMoving(true);
       }
     };
 
     const handleKeyUp = (e) => {
-      const key = e.key;
-      if (keys.hasOwnProperty(key)) {
-        setKeys(prev => {
-          const updated = { ...prev, [key]: false };
-          const stillMoving = Object.values(updated).some(v => v);
-          setIsMoving(stillMoving);
-          return updated;
-        });
+      const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (Object.prototype.hasOwnProperty.call(keys, key)) {
+        setKeys(prev => ({ ...prev, [key]: false }));
       }
     };
 
@@ -61,9 +60,7 @@ export default function HallMapArena({ character, keys, setKeys, gameOver, onLoc
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keyup", handleKeyUp);
     };
-  }, [gameOver]);
-
-  const speed = 1 * (window.innerWidth < 768 ? 0.5 : 1);
+  }, [gameOver, isTransitioning]);
 
   const hasInitialized = useRef(false);
 
@@ -73,107 +70,125 @@ export default function HallMapArena({ character, keys, setKeys, gameOver, onLoc
     const gameLoop = () => {
       if (gameOver) return;
 
-      setCharPosition(prev => {
-        if (!hasInitialized.current) {
-            hasInitialized.current = true;
-            return {
-                px: {
-                    x: gameBoxRef.current.clientWidth * 0.47,
-                    y: gameBoxRef.current.clientHeight * 0.12,
-                },
-                percent: {
-                    x: 0,
-                    y: 0,
-                }
-            };
-        }
-        const gameContainer = gameBoxRef.current;
-        const allRefsSet = locationNames.current.every(name => locationElementRefs.current[name]);
+      const gameContainer = gameBoxRef.current;
+      const allRefsSet = locationNames.current.every(name => locationElementRefs.current[name]);
 
-        if (!gameContainer || !allRefsSet) return prev;
-
+      if (gameContainer && allRefsSet) {
         const containerWidth = gameContainer.clientWidth;
         const containerHeight = gameContainer.clientHeight;
-        const gameBoxRect = gameContainer.getBoundingClientRect();
 
-        let newPxX = prev.px.x;
-        let newPxY = prev.px.y;
+        if (!hasInitialized.current) {
+          hasInitialized.current = true;
+          lastSizeRef.current = { width: containerWidth, height: containerHeight };
+          const initPos = {
+            px: {
+              x: containerWidth * 0.47,
+              y: containerHeight * 0.12,
+            },
+            percent: {
+              x: 47,
+              y: 12,
+            }
+          };
+          charPositionRef.current = initPos;
+          setCharPosition(initPos);
+        } else {
+          const prev = charPositionRef.current;
+          const gameBoxRect = gameContainer.getBoundingClientRect();
+          const moveSpeed = Math.max(0.5, containerWidth * 0.0015);
 
-        if (keys.w || keys.ArrowUp) {
-          newPxY -= speed;
-          setDirection("Up");
-        } else if (keys.s || keys.ArrowDown) {
-          newPxY += speed;
-          setDirection("Down");
-        }
+          let newPxX = prev.px.x;
+          let newPxY = prev.px.y;
 
-        if (keys.a || keys.ArrowLeft) {
-          newPxX -= speed;
-          setDirection("Left");
-        } else if (keys.d || keys.ArrowRight) {
-          newPxX += speed;
-          setDirection("Right");
-        }
+          if (
+            lastSizeRef.current.width !== containerWidth ||
+            lastSizeRef.current.height !== containerHeight
+          ) {
+            newPxX = (prev.percent.x / 100) * containerWidth;
+            newPxY = (prev.percent.y / 100) * containerHeight;
+            lastSizeRef.current = { width: containerWidth, height: containerHeight };
+          }
 
-        const charWidth = containerWidth * 0.05;
-        const charHeight = containerHeight * 0.12;
+          if (!isTransitioning) {
+            if (keys.w || keys.ArrowUp) {
+              newPxY -= moveSpeed;
+              setDirection("Up");
+            } else if (keys.s || keys.ArrowDown) {
+              newPxY += moveSpeed;
+              setDirection("Down");
+            }
 
-        newPxX = Math.max(0, Math.min(newPxX, containerWidth - charWidth));
-        newPxY = Math.max(0, Math.min(newPxY, containerHeight - charHeight));
-
-        const newPercentX = (newPxX / containerWidth) * 100;
-        const newPercentY = (newPxY / containerHeight) * 100;
-
-        let detectedLocation = null;
-
-        const charRect = {
-          left: newPxX,
-          top: newPxY,
-          right: newPxX + charWidth,
-          bottom: newPxY + charHeight
-        };
-
-        locationNames.current.forEach(locName => {
-          const locElement = locationElementRefs.current[locName];
-          if (locElement) {
-            const locRect = locElement.getBoundingClientRect();
-            const relativeLocRect = {
-              left: locRect.left - gameBoxRect.left,
-              top: locRect.top - gameBoxRect.top,
-              right: locRect.right - gameBoxRect.left,
-              bottom: locRect.bottom - gameBoxRect.top
-            };
-
-            if (
-              charRect.left < relativeLocRect.right &&
-              charRect.right > relativeLocRect.left &&
-              charRect.top < relativeLocRect.bottom &&
-              charRect.bottom > relativeLocRect.top
-            ) {
-              detectedLocation = locName;
+            if (keys.a || keys.ArrowLeft) {
+              newPxX -= moveSpeed;
+              setDirection("Left");
+            } else if (keys.d || keys.ArrowRight) {
+              newPxX += moveSpeed;
+              setDirection("Right");
             }
           }
-        });
 
-        if (detectedLocation !== currentLocationName) {
+          const charWidth = containerWidth * 0.05;
+          const charHeight = containerHeight * 0.12;
+
+          newPxX = Math.max(0, Math.min(newPxX, containerWidth - charWidth));
+          newPxY = Math.max(0, Math.min(newPxY, containerHeight - charHeight));
+
+          const newPercentX = (newPxX / containerWidth) * 100;
+          const newPercentY = (newPxY / containerHeight) * 100;
+
+          let detectedLocation = null;
+
+          const charRect = {
+            left: newPxX,
+            top: newPxY,
+            right: newPxX + charWidth,
+            bottom: newPxY + charHeight
+          };
+
+          locationNames.current.forEach(locName => {
+            const locElement = locationElementRefs.current[locName];
+            if (locElement) {
+              const locRect = locElement.getBoundingClientRect();
+              const relativeLocRect = {
+                left: locRect.left - gameBoxRect.left,
+                top: locRect.top - gameBoxRect.top,
+                right: locRect.right - gameBoxRect.left,
+                bottom: locRect.bottom - gameBoxRect.top
+              };
+
+              if (
+                charRect.left < relativeLocRect.right &&
+                charRect.right > relativeLocRect.left &&
+                charRect.top < relativeLocRect.bottom &&
+                charRect.bottom > relativeLocRect.top
+              ) {
+                detectedLocation = locName;
+              }
+            }
+          });
+
+          if (detectedLocation !== currentLocationName) {
             setCurrentLocationName(detectedLocation);
             if (onLocationChange) {
-                onLocationChange(detectedLocation);
+              onLocationChange(detectedLocation);
             }
-        }
+          }
 
-        return {
-          px: { x: newPxX, y: newPxY },
-          percent: { x: newPercentX, y: newPercentY }
-        };
-      });
+          const nextPos = {
+            px: { x: newPxX, y: newPxY },
+            percent: { x: newPercentX, y: newPercentY }
+          };
+          charPositionRef.current = nextPos;
+          setCharPosition(nextPos);
+        }
+      }
 
       animationFrameId = requestAnimationFrame(gameLoop);
     };
 
     gameLoop();
     return () => cancelAnimationFrame(animationFrameId);
-  }, [keys, gameOver, currentLocationName, onLocationChange]);
+  }, [keys, gameOver, isTransitioning, currentLocationName, onLocationChange]);
 
   const animationSuffix = isMoving ? "" : "Stand";
   const characterImageSrc = `/assets/${character}/${animationSuffix}${direction}.gif`;

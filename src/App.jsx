@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import StartScreen from "./components/StartScreen";
 import GameArena from "./components/GameArena";
 import StatusBar from "./components/StatusBar";
@@ -58,11 +58,20 @@ export default function App() {
       else if (key === 'd' || key === 'arrowright') setKeys(prev => ({ ...prev, d: false, ArrowRight: false }));
     };
 
+    const handleBlur = () => {
+      setKeys({
+        w: false, a: false, s: false, d: false,
+        ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false,
+      });
+    };
+
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
+    window.addEventListener('blur', handleBlur);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
+      window.removeEventListener('blur', handleBlur);
     };
   }, [gameOver]);
 
@@ -105,6 +114,16 @@ export default function App() {
     setKeys({ w: false, a: false, s: false, d: false, ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false });
   };
 
+  useEffect(() => {
+    if (
+      started &&
+      !gameOver &&
+      (stats.food <= 0 || stats.energy <= 0 || stats.hygiene <= 0 || stats.mood <= 0)
+    ) {
+      setGameOver(true);
+    }
+  }, [stats, started, gameOver]);
+
   const updateStats = (type, value) => {
     if (type === 'mapMode') {
       if (value === 'world') {
@@ -115,50 +134,62 @@ export default function App() {
         else if (mapMode === 'hall') setWorldEntryLocation('Hall');
         else setWorldEntryLocation(null);
       }
+      setCurrentLocation(null);
+      setKeys({
+        w: false, a: false, s: false, d: false,
+        ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false,
+      });
       setMapMode(value);
     } else {
       setStats(prev => {
         const newValue = Math.max(Math.min(prev[type] + value, 100), 0);
-        const updated = { ...prev, [type]: newValue };
-        if (updated.food <= 0 || updated.energy <= 0 || updated.hygiene <= 0 || updated.mood <= 0) setGameOver(true);
-        return updated;
+        return { ...prev, [type]: newValue };
       });
     }
   };
 
-  const handleLocationChange = (loc) => setCurrentLocation(loc);
+  const handleLocationChange = useCallback((loc) => setCurrentLocation(loc), []);
 
   if (!started) return <StartScreen onStart={handleStart} />;
 
   return (
     <>
-      <div className="container py-4">
-        <div className="row g-4">
-          <div className="col-lg-8 col-12">
+      <div className="container py-2 py-lg-3 game-layout-container">
+        <div className="row g-2 g-lg-3 game-main-row">
+          <div className="col-lg-8 col-12 game-left-col">
             {!gameOver && (
-              <StatusBar username={username} gameOver={gameOver} setGameOver={setGameOver} money={money} setMoney={setMoney} updateStats={updateStats} stats={stats} inventory={inventory} setInventory={setInventory} />
+              <StatusBar
+                username={username}
+                gameOver={gameOver}
+                isTransitioning={isTransitioning}
+                money={money}
+                updateStats={updateStats}
+                stats={stats}
+                inventory={inventory}
+                setInventory={setInventory}
+              />
             )}
             {gameOver ? (
-              <GameOverScreen onRetry={handleRetry} money={money} stats={stats} playTime={playTime} />
+              <GameOverScreen onRetry={handleRetry} money={money} playTime={playTime} />
             ) : (
               <>
-                {mapMode === 'world' && <GameArena character={character} keys={keys} setKeys={setKeys} gameOver={gameOver} onLocationChange={handleLocationChange} entryLocation={worldEntryLocation} setInventory={setInventory} money={money} stats={stats} playTime={playTime} onRetry={handleRetry} />}
-                {mapMode === 'home' && <HomeMapArena character={character} keys={keys} setKeys={setKeys} gameOver={gameOver} onLocationChange={handleLocationChange} money={money} stats={stats} playTime={playTime} onRetry={handleRetry} />}
-                {mapMode === 'temple' && <TempleMapArena character={character} keys={keys} setKeys={setKeys} gameOver={gameOver} onLocationChange={handleLocationChange} money={money} stats={stats} playTime={playTime} onRetry={handleRetry} />}
-                {mapMode === 'riverPost' && <RiverPostMapArena character={character} keys={keys} setKeys={setKeys} gameOver={gameOver} onLocationChange={handleLocationChange} money={money} stats={stats} playTime={playTime} onRetry={handleRetry} />}
-                {mapMode === 'gate' && <GateMapArena character={character} keys={keys} setKeys={setKeys} gameOver={gameOver} onLocationChange={handleLocationChange} money={money} stats={stats} playTime={playTime} onRetry={handleRetry} />}
-                {mapMode === 'hall' && <HallMapArena character={character} keys={keys} setKeys={setKeys} gameOver={gameOver} onLocationChange={handleLocationChange} money={money} stats={stats} playTime={playTime} onRetry={handleRetry} />}
+                {mapMode === 'world' && <GameArena character={character} keys={keys} setKeys={setKeys} gameOver={gameOver} isTransitioning={isTransitioning} onLocationChange={handleLocationChange} entryLocation={worldEntryLocation} setInventory={setInventory} money={money} stats={stats} playTime={playTime} onRetry={handleRetry} />}
+                {mapMode === 'home' && <HomeMapArena character={character} keys={keys} setKeys={setKeys} gameOver={gameOver} isTransitioning={isTransitioning} onLocationChange={handleLocationChange} money={money} stats={stats} playTime={playTime} onRetry={handleRetry} />}
+                {mapMode === 'temple' && <TempleMapArena character={character} keys={keys} setKeys={setKeys} gameOver={gameOver} isTransitioning={isTransitioning} onLocationChange={handleLocationChange} money={money} stats={stats} playTime={playTime} onRetry={handleRetry} />}
+                {mapMode === 'riverPost' && <RiverPostMapArena character={character} keys={keys} setKeys={setKeys} gameOver={gameOver} isTransitioning={isTransitioning} onLocationChange={handleLocationChange} money={money} stats={stats} playTime={playTime} onRetry={handleRetry} />}
+                {mapMode === 'gate' && <GateMapArena character={character} keys={keys} setKeys={setKeys} gameOver={gameOver} isTransitioning={isTransitioning} onLocationChange={handleLocationChange} money={money} stats={stats} playTime={playTime} onRetry={handleRetry} />}
+                {mapMode === 'hall' && <HallMapArena character={character} keys={keys} setKeys={setKeys} gameOver={gameOver} isTransitioning={isTransitioning} onLocationChange={handleLocationChange} money={money} stats={stats} playTime={playTime} onRetry={handleRetry} />}
               </>
             )}
             {isTransitioning && (
-              <div className="position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-75 d-flex justify-content-center align-items-center" style={{ zIndex: 10 }}>
+              <div className="position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-75 d-flex justify-content-center align-items-center" style={{ zIndex: 1050 }}>
                 {transitionGif && <img src={transitionGif} alt="Transition Animation" style={{ maxHeight: "80%", maxWidth: "80%" }} />}
               </div>
             )}
           </div>
           {!gameOver && (
-            <div className="col-lg-4 col-12">
-              <ControlActivity currentLocation={currentLocation} updateStats={updateStats} mapMode={mapMode} money={money} setMoney={setMoney} triggerTransition={triggerTransition} keys={keys} setKeys={setKeys} inventory={inventory} setInventory={setInventory} />
+            <div className="col-lg-4 col-12 game-right-col">
+              <ControlActivity currentLocation={currentLocation} updateStats={updateStats} mapMode={mapMode} money={money} setMoney={setMoney} triggerTransition={triggerTransition} isTransitioning={isTransitioning} setKeys={setKeys} inventory={inventory} setInventory={setInventory} />
             </div>
           )}
         </div>
