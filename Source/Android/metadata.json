@@ -1,0 +1,8 @@
+{
+  "name": "TempleBound",
+  "description": "A peaceful pixel-art survival, exploration, and life-management game set across interconnected temple locations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TempleBound</string>
+    <string name="start_title">TempleBound</string>
+    <string name="start_name_placeholder">Enter your name here</string>
+    <string name="start_choose_button">Choose</string>
+    <string name="start_prev_character">Previous character</string>
+    <string name="start_next_character">Next character</string>
+    <string name="default_player_name">Traveler</string>
+
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
+    <string name="day_time_format">Day %1$d | %2$02d:%3$02d</string>
+
+    <string name="items_count_format">%1$d items</string>
+    <string name="stat_food">Food</string>
+    <string name="stat_energy">Energy</string>
+    <string name="stat_hygiene">Hygiene</string>
+    <string name="stat_mood">Mood</string>
+
+    <string name="backpack_title">Backpack Items</string>
+    <string name="backpack_empty">Your backpack is empty. Collect crates, fish, or visit the River Post Store!</string>
+    <string name="close_dialog">Close</string>
+
+    <string name="item_apple">Apple</string>
+    <string name="item_apple_effect">+10 Food</string>
+    <string name="item_music">Music</string>
+    <string name="item_music_effect">+15 Mood</string>
+    <string name="item_drink">Energy Drink</string>
+    <string name="item_drink_effect">+20 Energy</string>
+    <string name="item_fish">Fish</string>
+    <string name="item_fish_effect">Sell at Store</string>
+
+    <string name="notice_used_apple">Ate an Apple (+10 Food)</string>
+    <string name="notice_used_music">Listened to Music (+15 Mood)</string>
+    <string name="notice_used_drink">Drank Energy Drink (+20 Energy)</string>
+    <string name="notice_fish_sell_hint">Fish can be sold at the River Post Store (+$100).</string>
+    <string name="notice_not_enough_money">Not enough money! Need $500 to buy items.</string>
+    <string name="notice_no_fish_to_sell">You have no fish to sell!</string>
+
+    <string name="available_activities">Available Activities</string>
+    <string name="dpad_up">Move Up</string>
+    <string name="dpad_down">Move Down</string>
+    <string name="dpad_left">Move Left</string>
+    <string name="dpad_right">Move Right</string>
+
+    <string name="act_enter_home">Enter Home</string>
+    <string name="act_leave_home">Leave Home</string>
+    <string name="act_sleep">Sleep</string>
+    <string name="act_pray">Pray</string>
+    <string name="act_dust_drawer">Dust the Drawer</string>
+    <string name="act_cook_eat">Cook &amp; Eat</string>
+    <string name="act_enter_hall">Enter Hall</string>
+    <string name="act_leave_hall">Leave Hall</string>
+    <string name="act_admire_sword">Admire Sword</string>
+    <string name="act_take_nap">Take a Nap</string>
+    <string name="act_enter_river_post">Enter River Post</string>
+    <string name="act_leave_river_post">Leave River Post</string>
+    <string name="act_fish">Fish</string>
+    <string name="act_buy_items">Buy Items! ($500)</string>
+    <string name="act_sell_fish">Sell Fish! (+$100)</string>
+    <string name="act_enter_gate">Enter Gate</string>
+    <string name="act_leave_gate">Leave Gate</string>
+    <string name="act_sweep_pillar">Sweep Pillar</string>
+    <string name="act_sit_bench">Sit on Bench</string>
+    <string name="act_quick_rinse">Quick Rinse</string>
+    <string name="act_enter_temple">Enter Temple</string>
+    <string name="act_leave_temple">Leave Temple</string>
+    <string name="act_clean_table">Clean Table</string>
+    <string name="act_read">Read</string>
+
+    <string name="gameover_title">Game Over</string>
+    <string name="gameover_statistics">Game Statistics</string>
+    <string name="gameover_money_collected">Money Collected:</string>
+    <string name="gameover_time_survived">Time Survived:</string>
+    <string name="gameover_final_score">Final Score:</string>
+    <string name="gameover_retry">RETRY</string>
+    <string name="cd_activity_transition">Activity animation</string>
+    <string name="cd_character_sprite">Character sprite</string>
+    <string name="cd_app_logo">TempleBound logo</string>
+    <string name="cd_dpad_background">Directional pad</string>
+    <string name="cd_map_background">Map arena background</string>
+    <string name="cd_world_background">Animated game world backdrop</string>
+    <string name="explore_hint">Move with the D-Pad to discover hotspots</string>
+</resources>
